@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大模型核心算法全景</title>
+<meta name="description" content="大模型核心算法全景：从第一性原理到工程落地。12 篇技术要点 + 72 张图解卡片。">
+<meta property="og:title" content="大模型核心算法全景">
+<meta property="og:description" content="12 篇技术要点 + 72 张图解卡片，从 Transformer 到 ReAct 智能体。">
+<meta property="og:image" content="assets/thumbs/cover.jpg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --ink:#0f172a; --ink-2:#475569; --ink-3:#94a3b8;
+  --line:#e2e8f0; --accent:#0a66e8; --accent-soft:#e8f0fe; --code:#f1f5f9;
+  --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px rgba(15,23,42,.06);
+  --radius:16px; --maxw:1120px;
+  --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b0d12; --surface:#151821; --ink:#e7eaf0; --ink-2:#a3acbd; --ink-3:#6b7385;
+    --line:#262b36; --accent:#5b9dff; --accent-soft:#16233a; --code:#1c2029;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b0d12; --surface:#151821; --ink:#e7eaf0; --ink-2:#a3acbd; --ink-3:#6b7385;
+  --line:#262b36; --accent:#5b9dff; --accent-soft:#16233a; --code:#1c2029;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.7;font-size:16px}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%;display:block}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 16px}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.brand{font-weight:700;color:var(--ink);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand:hover{text-decoration:none}
+.bar nav{margin-left:auto;display:flex;gap:4px;align-items:center}
+.bar nav a,.bar nav button{font:inherit;font-size:14px;color:var(--ink-2);padding:6px 10px;border-radius:8px;background:none;border:0;cursor:pointer}
+.bar nav a:hover,.bar nav button:hover{background:var(--surface);color:var(--ink);text-decoration:none}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:center;padding:56px 0 40px}
+.eyebrow{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:4px 12px;border-radius:999px;margin-bottom:16px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.15;margin:0 0 16px;letter-spacing:-.01em}
+.hero .sub{font-size:18px;color:var(--ink-2);margin:0 0 28px;max-width:34em}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:28px}
+.stats b{display:block;font-size:28px;line-height:1.1}
+.stats span{font-size:13px;color:var(--ink-3)}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:10px;font-weight:600;font-size:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{text-decoration:none;filter:brightness(1.05)}
+.hero .cover{border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;max-width:380px;justify-self:end;width:100%}
+
+/* modules + episode grid */
+.module{margin:40px 0}
+.module h2{font-size:14px;font-weight:600;color:var(--ink-3);letter-spacing:.06em;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.ep{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.ep:hover{text-decoration:none;transform:translateY(-2px);box-shadow:var(--shadow)}
+.ep .thumb{aspect-ratio:3/4;background:var(--code);overflow:hidden;max-height:260px}
+.ep .thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.ep .meta{padding:14px 16px 16px}
+.ep .no{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600}
+.ep .t{font-weight:650;font-size:15.5px;line-height:1.45;margin:4px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;color:var(--ink-2);background:var(--code);padding:2px 8px;border-radius:6px}
+
+/* episode page */
+.crumbs{padding:28px 0 0;font-size:14px;color:var(--ink-3)}
+.ephead h1{font-size:clamp(26px,4vw,38px);line-height:1.25;margin:10px 0 12px}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:24px 0 8px}
+.strip button{padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);cursor:zoom-in}
+.strip button:hover{box-shadow:var(--shadow)}
+.strip img{aspect-ratio:3/4;width:100%;object-fit:cover}
+.hint{font-size:13px;color:var(--ink-3);margin:0 0 28px}
+.article{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:36px clamp(18px,5vw,56px);margin-bottom:28px}
+.article h1{display:none}
+.article h2{font-size:22px;margin:36px 0 12px;padding-top:4px}
+.article h2:first-child{margin-top:0}
+.article h3{font-size:18px;margin:26px 0 10px}
+.article p,.article li{color:var(--ink)}
+.article strong{color:var(--ink)}
+.article blockquote{margin:16px 0;padding:10px 18px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;color:var(--ink-2)}
+.article code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:1px 6px;border-radius:5px}
+.article pre{background:var(--code);padding:14px 16px;border-radius:10px;overflow:auto}
+.article pre code{background:none;padding:0}
+.article img[src$=".svg"]{width:100%;max-width:820px}
+.article img{background:#fff;border-radius:12px;border:1px solid var(--line);margin:12px auto}
+.table-wrap{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+.article table{border-collapse:collapse;width:100%;font-size:14px;min-width:560px}
+.article th,.article td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.article th{background:var(--code);font-weight:600;white-space:nowrap}
+.article tr:last-child td{border-bottom:0}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:6px 0}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:56px}
+.pager a{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;color:var(--ink)}
+.pager a:hover{text-decoration:none;box-shadow:var(--shadow)}
+.pager small{display:block;color:var(--ink-3);font-size:12px}
+.pager .next{text-align:right;grid-column:2}
+.loading{color:var(--ink-3);padding:40px 0;text-align:center}
+
+/* lightbox */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(5,8,14,.92);display:none;align-items:center;justify-content:center;padding:16px}
+.lb.open{display:flex}
+.lb img{max-height:calc(100vh - 96px);max-width:100%;width:auto;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.lb .ctl{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lb .ctl:hover{background:rgba(255,255,255,.22)}
+.lb .prev{left:16px;top:50%;transform:translateY(-50%)}
+.lb .next{right:16px;top:50%;transform:translateY(-50%)}
+.lb .close{right:16px;top:16px}
+.lb .cap{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#cbd5e1;font-size:13px}
+.lb .cap a{color:#cbd5e1;text-decoration:underline}
+
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink-3);font-size:13px}
+footer a{color:var(--ink-2)}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;gap:28px;padding:32px 0 16px}
+  .hero .cover{justify-self:start;max-width:300px}
+  .strip{grid-template-columns:repeat(3,1fr)}
+  .pager{grid-template-columns:1fr}
+  .pager .next{grid-column:1}
+  .lb .prev,.lb .next{top:auto;bottom:44px;transform:none}
+}
+@media (max-width:420px){ .bar nav .hide-sm{display:none} }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#/">大模型核心算法全景</a>
+    <nav>
+      <a href="#/">目录</a>
+      <a href="#/refs" class="hide-sm">参考资料</a>
+      <a href="https://github.com/leenlbma/llm-panorama" target="_blank" rel="noopener">GitHub</a>
+      <button id="theme" type="button" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main id="app" class="wrap"><p class="loading">加载中…</p></main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="卡片大图">
+  <button class="ctl close" data-act="close" aria-label="关闭">✕</button>
+  <button class="ctl prev" data-act="prev" aria-label="上一张">‹</button>
+  <img id="lbimg" alt="">
+  <button class="ctl next" data-act="next" aria-label="下一张">›</button>
+  <div class="cap" id="lbcap"></div>
+</div>
+
+<footer>
+  <div class="wrap">
+    代码 MIT · 文章、图解与卡片 <a href="https://github.com/leenlbma/llm-panorama/blob/main/CONTENT_LICENSE.md" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> ·
+    <a href="https://github.com/leenlbma/llm-panorama/issues" target="_blank" rel="noopener">勘误反馈</a>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script>
+const REPO = "https://github.com/leenlbma/llm-panorama";
+const MODULES = [
+  ["序篇", ["00"]],
+  ["模块一 · 架构破局", ["01","02","03","04"]],
+  ["模块二 · 训练进化", ["05","06","07","08"]],
+  ["模块三 · 推理榨干", ["09","10"]],
+  ["模块四 · 系统外挂", ["11"]],
+];
+const EPS = {
+  "00":{slug:"00-overview",title:"一张图看懂大模型全栈算法地图",tags:["全栈算力杠杆坐标系"]},
+  "01":{slug:"01-transformer-bpe",title:"为什么是 Transformer 统一了 AI？以及 Token 背后的语言压缩哲学",tags:["Self-Attention","BPE"]},
+  "02":{slug:"02-rope-yarn",title:"复数旋转如何让大模型记住百万字？拆解 RoPE 与 YaRN",tags:["RoPE","NTK","YaRN"]},
+  "03":{slug:"03-mha-gqa-mla",title:"当显存撞墙：从 MHA、GQA 到 MLA 的注意力瘦身史",tags:["MHA","MQA","GQA","MLA"]},
+  "04":{slug:"04-moe",title:"万亿参数如何只花百亿算力？拆解 MoE 稀疏路由与防坍塌博弈",tags:["MoE","Shared Experts","Aux-Loss-Free"]},
+  "05":{slug:"05-3d-parallel-zero",title:"万卡集群怎么协作？拆解 3D 并行与 ZeRO / FSDP 显存切割术",tags:["DP/TP/PP","ZeRO","FSDP"]},
+  "06":{slug:"06-lora-qlora",title:"只改 1% 参数如何驯服百亿模型？拆解 LoRA 与 QLoRA 的低秩哲学",tags:["LoRA","QLoRA","NF4","DoRA"]},
+  "07":{slug:"07-ppo-dpo",title:"如何教 AI 懂人性？从 PPO 到 DPO 的偏好对齐演进",tags:["RLHF/PPO","DPO","SimPO"]},
+  "08":{slug:"08-grpo-rlvr",title:"推理模型如何学会慢思考？拆解 GRPO 与 RLVR",tags:["GRPO","RLVR","DAPO"]},
+  "09":{slug:"09-flash-paged-attention",title:"不改数学也能提速数倍：FlashAttention 与 PagedAttention",tags:["Online Softmax","Tiling","vLLM"]},
+  "10":{slug:"10-speculative-quantization",title:"推理成本砍半：投机解码与低比特量化（AWQ / FP8）实战",tags:["EAGLE","MTP","AWQ","FP8"]},
+  "11":{slug:"11-hnsw-react",title:"给大模型装上外脑与行动力：HNSW 混合检索与 ReAct 智能体",tags:["HNSW","BM25","RRF","ReAct"]},
+};
+const ORDER = Object.keys(EPS);
+const thumb = (slug,k) => `assets/thumbs/${slug}/card_0${k}.jpg`;
+const full  = (slug,k) => `assets/cards/${slug}/card_0${k}.jpg`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const app = document.getElementById("app");
+const cache = {};
+
+/* theme toggle (per-viewer convenience only) */
+(function(){
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch(e){}
+  document.getElementById("theme").onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch(e){}
+  };
+})();
+
+/* markdown with math protected from the markdown parser */
+function renderMd(md){
+  const math = [];
+  const keep = (tex, display) => { math.push([tex, display]); return `@@MATH${math.length-1}@@`; };
+  md = md.replace(/\$\$([\s\S]+?)\$\$/g, (_, t) => keep(t, true))
+         .replace(/\$([^\$\n]+?)\$/g, (_, t) => keep(t, false));
+  let html = marked.parse(md, {gfm:true});
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i) => {
+    const [tex, display] = math[+i];
+    try { return katex.renderToString(tex, {displayMode:display, throwOnError:false}); }
+    catch(e){ return esc(tex); }
+  });
+  const box = document.createElement("div");
+  box.innerHTML = html;
+  box.querySelectorAll("img").forEach(img => {
+    const src = img.getAttribute("src") || "";
+    if (src.startsWith("../")) img.setAttribute("src", src.slice(3));
+    img.loading = "lazy";
+  });
+  box.querySelectorAll("a[href]").forEach(a => {
+    const href = a.getAttribute("href");
+    const m = href.match(/(?:^|\/)(\d\d)-[\w-]+\.md$/);
+    if (m && EPS[m[1]]) a.setAttribute("href", `#/ep/${m[1]}`);
+    else if (/REFERENCES\.md$/.test(href)) a.setAttribute("href", "#/refs");
+    else if (/^https?:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; }
+    else if (!href.startsWith("#")) a.setAttribute("href", `${REPO}/blob/main/${href.replace(/^\.\.\//,"").replace(/^\.\//,"docs/")}`);
+  });
+  box.querySelectorAll("table").forEach(t => {
+    const w = document.createElement("div"); w.className = "table-wrap";
+    t.replaceWith(w); w.appendChild(t);
+  });
+  return box.innerHTML;
+}
+async function getDoc(path){
+  if (cache[path]) return cache[path];
+  const r = await fetch(path);
+  if (!r.ok) throw new Error(r.status);
+  return (cache[path] = await r.text());
+}
+
+/* views */
+function home(){
+  document.title = "大模型核心算法全景";
+  const mods = MODULES.map(([name, ids]) => `
+    <section class="module">
+      <h2>${esc(name)}</h2>
+      <div class="grid">${ids.map(id => { const e = EPS[id]; return `
+        <a class="ep" href="#/ep/${id}">
+          <div class="thumb"><img src="${thumb(e.slug,1)}" alt="第 ${id} 篇首张卡片" loading="lazy"></div>
+          <div class="meta">
+            <div class="no">${id === "00" ? "序篇 00" : "第 " + id + " 篇"}</div>
+            <div class="t">${esc(e.title)}</div>
+            <div class="tags">${e.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+          </div>
+        </a>`; }).join("")}
+      </div>
+    </section>`).join("");
+  app.innerHTML = `
+    <section class="hero">
+      <div>
+        <span class="eyebrow">12 篇完结 · 从第一性原理到工程落地</span>
+        <h1>大模型核心算法全景</h1>
+        <p class="sub">RoPE、MLA、MoE、ZeRO、LoRA、DPO、GRPO、FlashAttention、AWQ、HNSW、ReAct……每个缩写背后，都是在和一堵物理墙较劲。每篇只讲痛点、图解、核心公式和工程取舍。</p>
+        <div class="stats">
+          <div><b>12</b><span>篇技术要点</span></div>
+          <div><b>72</b><span>张图解卡片</span></div>
+          <div><b>4</b><span>大模块</span></div>
+        </div>
+        <div class="cta">
+          <a class="btn primary" href="#/ep/00">从序篇开始读</a>
+          <a class="btn" href="${REPO}" target="_blank" rel="noopener">GitHub 仓库</a>
+        </div>
+      </div>
+      <img class="cover" src="assets/thumbs/cover.jpg" alt="大模型核心算法全景合集封面">
+    </section>
+    ${mods}`;
+  scrollTo(0,0);
+}
+
+let lbList = [], lbIdx = 0;
+async function episode(id){
+  const e = EPS[id];
+  if (!e) return home();
+  const label = id === "00" ? "序篇" : `第 ${id} 篇`;
+  document.title = `${label} · ${e.title}`;
+  lbList = [1,2,3,4,5,6].map(k => ({src: full(e.slug,k), cap: `${label} · 卡片 ${k} / 6`}));
+  const i = ORDER.indexOf(id), prev = ORDER[i-1], next = ORDER[i+1];
+  app.innerHTML = `
+    <div class="crumbs"><a href="#/">目录</a> / ${label}</div>
+    <div class="ephead">
+      <h1>${esc(e.title)}</h1>
+      <div class="tags">${e.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    </div>
+    <div class="strip">${[1,2,3,4,5,6].map(k => `
+      <button type="button" data-k="${k-1}" aria-label="查看卡片 ${k} 大图"><img src="${thumb(e.slug,k)}" alt="${label}卡片 ${k}" loading="lazy"></button>`).join("")}
+    </div>
+    <p class="hint">点击卡片看高清大图（1752×2336），可左右切换</p>
+    <article class="article" id="art"><p class="loading">正文加载中…</p></article>
+    <nav class="pager">
+      ${prev ? `<a href="#/ep/${prev}"><small>上一篇</small>${esc(EPS[prev].title)}</a>` : ""}
+      ${next ? `<a class="next" href="#/ep/${next}"><small>下一篇</small>${esc(EPS[next].title)}</a>` : ""}
+    </nav>`;
+  app.querySelectorAll(".strip button").forEach(b => b.onclick = () => openLb(+b.dataset.k));
+  scrollTo(0,0);
+  try {
+    const md = await getDoc(`docs/${e.slug}.md`);
+    if (location.hash !== `#/ep/${id}`) return;
+    document.getElementById("art").innerHTML = renderMd(md);
+  } catch(err) {
+    document.getElementById("art").innerHTML = `<p>正文加载失败，可以<a href="${REPO}/blob/main/docs/${e.slug}.md" target="_blank" rel="noopener">在 GitHub 上阅读</a>。</p>`;
+  }
+}
+
+async function refs(){
+  document.title = "参考资料 · 大模型核心算法全景";
+  app.innerHTML = `<div class="crumbs"><a href="#/">目录</a> / 参考资料</div>
+    <div class="ephead"><h1>参考资料</h1></div>
+    <article class="article" id="art" style="margin-top:20px"><p class="loading">加载中…</p></article>`;
+  scrollTo(0,0);
+  try { document.getElementById("art").innerHTML = renderMd(await getDoc("docs/REFERENCES.md")); }
+  catch(err){ document.getElementById("art").innerHTML = `<p>加载失败，可以<a href="${REPO}/blob/main/docs/REFERENCES.md" target="_blank" rel="noopener">在 GitHub 上查看</a>。</p>`; }
+}
+
+/* lightbox */
+const lb = document.getElementById("lb"), lbimg = document.getElementById("lbimg"), lbcap = document.getElementById("lbcap");
+function showLb(){ const it = lbList[lbIdx]; lbimg.src = it.src; lbimg.alt = it.cap; lbcap.innerHTML = `${esc(it.cap)} · <a href="${it.src}" target="_blank" rel="noopener">打开原图</a>`; }
+function openLb(k){ lbIdx = k; showLb(); lb.classList.add("open"); document.body.style.overflow = "hidden"; }
+function closeLb(){ lb.classList.remove("open"); document.body.style.overflow = ""; }
+function step(d){ lbIdx = (lbIdx + d + lbList.length) % lbList.length; showLb(); }
+lb.addEventListener("click", ev => {
+  const act = ev.target.dataset.act;
+  if (act === "close" || ev.target === lb) closeLb();
+  else if (act === "prev") step(-1);
+  else if (act === "next") step(1);
+});
+addEventListener("keydown", ev => {
+  if (!lb.classList.contains("open")) return;
+  if (ev.key === "Escape") closeLb();
+  if (ev.key === "ArrowLeft") step(-1);
+  if (ev.key === "ArrowRight") step(1);
+});
+let tx = null;
+lb.addEventListener("touchstart", ev => { tx = ev.touches[0].clientX; }, {passive:true});
+lb.addEventListener("touchend", ev => { if (tx === null) return; const dx = ev.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); tx = null; });
+
+/* router */
+function route(){
+  closeLb();
+  const h = location.hash;
+  const m = h.match(/^#\/ep\/(\d\d)$/);
+  if (m) episode(m[1]);
+  else if (h === "#/refs") refs();
+  else home();
+}
+addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

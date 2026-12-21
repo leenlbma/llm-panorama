@@ -13,6 +13,8 @@
 
 <img src="assets/covers/collection_cover.jpg" alt="大模型核心算法全景 12 篇完结合集封面" width="420" />
 
+**[在线阅读 → leenlbma.github.io/llm-panorama](https://leenlbma.github.io/llm-panorama/)**
+
 </div>
 
 > **大模型时代没有玄学。** 从百亿训练显存爆炸，到百万字长文本、慢思考推理、单 Token 成本砍半，每一次代际跃迁背后，都是**数学第一性原理与硬件工程 Trade-off 的极致平衡**。
@@ -39,7 +41,7 @@
 ## 仓库结构
 
 ```text
-llm-algorithms-panorama/
+llm-panorama/
 ├── README.md                              # 项目主页与 12 篇总导航
 ├── LICENSE                                # 代码与工具开源协议 (MIT)
 ├── CONTENT_LICENSE.md                     # 图文内容开源协议 (CC BY-NC-SA 4.0)
@@ -48,8 +50,10 @@ llm-algorithms-panorama/
 │   ├── 00-overview.md ... 11-hnsw-react.md
 │   ├── PINNED_COLLECTION_POST.md          # 全系列置顶总目录与社交发帖文案
 │   └── REFERENCES.md                      # 关键数字的论文与官方出处
+├── index.html                             # 在线预览页（GitHub Pages）
 ├── assets/
 │   ├── covers/collection_cover.jpg        # 12 篇完结合集 3:4 置顶总封面
+│   ├── thumbs/                            # 预览页用的卡片缩略图（600×800）
 │   ├── diagrams/                          # 白底矢量 SVG 架构图（深色主题下同样清晰）
 │   └── cards/                             # 3:4 竖版 Apple Keynote 高清卡片
 │       └── 00-overview/ ... 11-hnsw-react/        # 每篇 6 张，共 72 张高清卡片
@@ -75,8 +79,8 @@ llm-algorithms-panorama/
 ## 获取项目
 
 ```bash
-git clone https://github.com/leenlbma/llm-algorithms-panorama.git
-cd llm-algorithms-panorama
+git clone https://github.com/leenlbma/llm-panorama.git
+cd llm-panorama
 python3 scripts/verify_repo.py
 ```
 
