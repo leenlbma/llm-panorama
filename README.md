@@ -39,13 +39,13 @@
 <table>
 <thead><tr><th>#</th><th>文章</th><th>关键词</th></tr></thead>
 <tbody>
-<tr><td colspan="3"><b>序篇</b>　全系列导读</td></tr>
+<tr><td colspan="3"><b>序篇</b></td></tr>
 <tr><td>00</td><td><a href="docs/00-overview.md">大模型全栈算法地图：四个模块与三个工程瓶颈</a></td><td>全系列导读</td></tr>
 <tr><td colspan="3"><b>模块一 · 架构破局</b>　模型结构如何兼顾表达能力、并行效率与显存</td></tr>
 <tr><td>01</td><td><a href="docs/01-transformer-bpe.md">Transformer 与 BPE：自注意力为何取代 RNN，文本如何切成 Token</a></td><td>Self-Attention, BPE</td></tr>
 <tr><td>02</td><td><a href="docs/02-rope-yarn.md">RoPE 与 YaRN：旋转位置编码与长上下文扩展</a></td><td>RoPE, NTK, YaRN</td></tr>
 <tr><td>03</td><td><a href="docs/03-mha-gqa-mla.md">从 MHA、GQA 到 MLA：注意力机制如何压缩 KV Cache</a></td><td>MHA, MQA, GQA, MLA</td></tr>
-<tr><td>04</td><td><a href="docs/04-moe.md">MoE 混合专家：稀疏路由与负载均衡</a></td><td>MoE, Shared Experts, Aux-Loss-Free</td></tr>
+<tr><td>04</td><td><a href="docs/04-moe.md">MoE 混合专家：稀疏路由与负载均衡</a></td><td>MoE, 共享专家, 无辅助损失均衡</td></tr>
 <tr><td colspan="3"><b>模块二 · 训练进化</b>　大规模训练、低成本微调与推理能力训练</td></tr>
 <tr><td>05</td><td><a href="docs/05-3d-parallel-zero.md">3D 并行与 ZeRO / FSDP：分布式训练如何切分模型与显存</a></td><td>DP / TP / PP, ZeRO, FSDP</td></tr>
 <tr><td>06</td><td><a href="docs/06-lora-qlora.md">LoRA 与 QLoRA：低秩微调的原理与实践</a></td><td>LoRA, QLoRA, NF4, DoRA</td></tr>
