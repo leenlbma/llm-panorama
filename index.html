@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>大模型核心算法全景</title>
-<meta name="description" content="大模型核心算法全景：从第一性原理到工程落地。12 篇技术要点 + 72 张图解卡片。">
+<meta name="description" content="大模型核心算法全景：从第一性原理到工程落地。12 篇技术文章 + 12 张架构图 + 72 张图解卡片。">
 <meta property="og:title" content="大模型核心算法全景">
-<meta property="og:description" content="12 篇技术要点 + 72 张图解卡片，从 Transformer 到 ReAct 智能体。">
+<meta property="og:description" content="12 篇技术文章 + 72 张图解卡片，从 Transformer 到 ReAct 智能体。">
 <meta property="og:image" content="assets/thumbs/cover.jpg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <style>
@@ -243,7 +243,7 @@ function renderMd(md){
 }
 async function getDoc(path){
   if (cache[path]) return cache[path];
-  const r = await fetch(path);
+  const r = await fetch(path, {cache: "no-cache"});
   if (!r.ok) throw new Error(r.status);
   return (cache[path] = await r.text());
 }
@@ -272,9 +272,9 @@ function home(){
         <h1>大模型核心算法全景</h1>
         <p class="sub">RoPE、MLA、MoE、ZeRO、LoRA、DPO、GRPO、FlashAttention、AWQ、HNSW、ReAct……每个缩写背后，都是在和一堵物理墙较劲。每篇只讲痛点、图解、核心公式和工程取舍。</p>
         <div class="stats">
-          <div><b>12</b><span>篇技术要点</span></div>
+          <div><b>12</b><span>篇技术文章</span></div>
           <div><b>72</b><span>张图解卡片</span></div>
-          <div><b>4</b><span>大模块</span></div>
+          <div><b>12</b><span>张架构图</span></div>
         </div>
         <div class="cta">
           <a class="btn primary" href="#/ep/00">从序篇开始读</a>

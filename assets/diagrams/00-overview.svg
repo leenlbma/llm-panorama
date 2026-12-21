@@ -1,0 +1,39 @@
+<svg viewBox="0 0 680 260" xmlns="http://www.w3.org/2000/svg">
+  <rect data-bg="1" x="0" y="0" width="100%" height="100%" rx="14" fill="#ffffff"/>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif; font-weight: 400; stroke: none; }
+    .t-l1 { font-size: 15px; fill: #111111; }
+    .t-l4 { font-size: 13px; fill: #5f6368; }
+    .node-step { fill: #f2f0f0; stroke: none; }
+    .node-focal { fill: #dcf1ff; stroke: #3186ff; stroke-width: 1.25; }
+    .node-store { fill: #e8e6e6; stroke: #727676; stroke-width: 1; }
+    .edge-arrow, .caret { fill: none; stroke: #111111; stroke-width: 1.3; stroke-linecap: round; }
+    .edge-arrow { stroke-dasharray: 0 4; marker-end: url(#lumi-caret-2); }
+  </style>
+  <defs>
+  <marker id="lumi-caret-2" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+  <path class="caret" d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke-linejoin="round"/>
+  </marker>
+  </defs>
+  <rect class="node-store" x="20" y="24" width="176" height="72" rx="16"/>
+  <text class="t-l1" x="108" y="50" text-anchor="middle" dominant-baseline="central">算力与并行墙</text>
+  <text class="t-l4" x="108" y="72" text-anchor="middle" dominant-baseline="central">序列慢 · 显存爆</text>
+  <rect class="node-store" x="252" y="24" width="176" height="72" rx="16"/>
+  <text class="t-l1" x="340" y="50" text-anchor="middle" dominant-baseline="central">智能与数据墙</text>
+  <text class="t-l4" x="340" y="72" text-anchor="middle" dominant-baseline="central">标注贵 · 推理浅</text>
+  <rect class="node-store" x="484" y="24" width="176" height="72" rx="16"/>
+  <text class="t-l1" x="572" y="50" text-anchor="middle" dominant-baseline="central">访存与延迟墙</text>
+  <text class="t-l4" x="572" y="72" text-anchor="middle" dominant-baseline="central">带宽紧 · 碎片多</text>
+  <line class="edge-arrow" x1="108" y1="104" x2="108" y2="156"/>
+  <line class="edge-arrow" x1="340" y1="104" x2="340" y2="156"/>
+  <line class="edge-arrow" x1="572" y1="104" x2="572" y2="156"/>
+  <rect class="node-step" x="20" y="164" width="176" height="72" rx="16"/>
+  <text class="t-l1" x="108" y="190" text-anchor="middle" dominant-baseline="central">架构与分布式</text>
+  <text class="t-l4" x="108" y="212" text-anchor="middle" dominant-baseline="central">MoE · MLA · 3D</text>
+  <rect class="node-focal" x="252" y="164" width="176" height="72" rx="16"/>
+  <text class="t-l1" x="340" y="190" text-anchor="middle" dominant-baseline="central">后训练与推理</text>
+  <text class="t-l4" x="340" y="212" text-anchor="middle" dominant-baseline="central">GRPO · RLVR</text>
+  <rect class="node-step" x="484" y="164" width="176" height="72" rx="16"/>
+  <text class="t-l1" x="572" y="190" text-anchor="middle" dominant-baseline="central">推理与外挂检索</text>
+  <text class="t-l4" x="572" y="212" text-anchor="middle" dominant-baseline="central">FlashAttn · HNSW</text>
+  </svg>

@@ -46,7 +46,7 @@ llm-panorama/
 ├── LICENSE                                # 代码与工具开源协议 (MIT)
 ├── CONTENT_LICENSE.md                     # 图文内容开源协议 (CC BY-NC-SA 4.0)
 ├── CONTRIBUTING.md                        # 贡献指南与提交流程
-├── docs/                                  # 12 篇技术要点文档与合集发布文案
+├── docs/                                  # 12 篇技术文章与合集发布文案
 │   ├── 00-overview.md ... 11-hnsw-react.md
 │   ├── PINNED_COLLECTION_POST.md          # 全系列置顶总目录与社交发帖文案
 │   └── REFERENCES.md                      # 关键数字的论文与官方出处
@@ -54,7 +54,7 @@ llm-panorama/
 ├── assets/
 │   ├── covers/collection_cover.jpg        # 12 篇完结合集 3:4 置顶总封面
 │   ├── thumbs/                            # 预览页用的卡片缩略图（600×800）
-│   ├── diagrams/                          # 白底矢量 SVG 架构图（深色主题下同样清晰）
+│   ├── diagrams/                          # 每篇 1 张白底矢量 SVG 架构图（共 12 张）
 │   └── cards/                             # 3:4 竖版 Apple Keynote 高清卡片
 │       └── 00-overview/ ... 11-hnsw-react/        # 每篇 6 张，共 72 张高清卡片
 ├── studio/
