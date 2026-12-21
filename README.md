@@ -36,42 +36,28 @@
 
 ## 全系列目录
 
-**序篇**
-
-| 编号 | 文章 | 关键词 |
-| :--- | :--- | :--- |
-| 00 | [大模型全栈算法地图：四个模块与三个工程瓶颈](docs/00-overview.md) | 全系列导读 |
-
-**模块一 · 架构破局**：模型结构如何兼顾表达能力、并行效率与显存
-
-| 编号 | 文章 | 关键词 |
-| :--- | :--- | :--- |
-| 01 | [Transformer 与 BPE：自注意力为何取代 RNN，文本如何切成 Token](docs/01-transformer-bpe.md) | Self-Attention, BPE |
-| 02 | [RoPE 与 YaRN：旋转位置编码与长上下文扩展](docs/02-rope-yarn.md) | RoPE, NTK, YaRN |
-| 03 | [从 MHA、GQA 到 MLA：注意力机制如何压缩 KV Cache](docs/03-mha-gqa-mla.md) | MHA, MQA, GQA, MLA |
-| 04 | [MoE 混合专家：稀疏路由与负载均衡](docs/04-moe.md) | MoE, Shared Experts, Aux-Loss-Free |
-
-**模块二 · 训练进化**：大规模训练、低成本微调与推理能力训练
-
-| 编号 | 文章 | 关键词 |
-| :--- | :--- | :--- |
-| 05 | [3D 并行与 ZeRO / FSDP：分布式训练如何切分模型与显存](docs/05-3d-parallel-zero.md) | DP / TP / PP, ZeRO, FSDP |
-| 06 | [LoRA 与 QLoRA：低秩微调的原理与实践](docs/06-lora-qlora.md) | LoRA, QLoRA, NF4, DoRA |
-| 07 | [从 PPO 到 DPO：大模型的偏好对齐](docs/07-ppo-dpo.md) | RLHF / PPO, DPO, SimPO |
-| 08 | [GRPO 与 RLVR：推理模型的强化学习训练](docs/08-grpo-rlvr.md) | GRPO, RLVR, DAPO, Dr.GRPO |
-
-**模块三 · 推理榨干**：显存带宽、显存碎片与单 Token 成本
-
-| 编号 | 文章 | 关键词 |
-| :--- | :--- | :--- |
-| 09 | [FlashAttention 与 PagedAttention：面向显存层级的注意力优化](docs/09-flash-paged-attention.md) | Online Softmax, Tiling, vLLM |
-| 10 | [投机解码与低比特量化（AWQ / FP8）：降低推理成本的两条路径](docs/10-speculative-quantization.md) | EAGLE, MTP, AWQ, FP8 |
-
-**模块四 · 系统外挂**：实时知识与工具调用
-
-| 编号 | 文章 | 关键词 |
-| :--- | :--- | :--- |
-| 11 | [HNSW 混合检索与 ReAct 智能体：为大模型接入外部知识与工具](docs/11-hnsw-react.md) | HNSW, BM25, RRF, ReAct |
+<table>
+<thead><tr><th>#</th><th>文章</th><th>关键词</th></tr></thead>
+<tbody>
+<tr><td colspan="3"><b>序篇</b>　全系列导读</td></tr>
+<tr><td>00</td><td><a href="docs/00-overview.md">大模型全栈算法地图：四个模块与三个工程瓶颈</a></td><td>全系列导读</td></tr>
+<tr><td colspan="3"><b>模块一 · 架构破局</b>　模型结构如何兼顾表达能力、并行效率与显存</td></tr>
+<tr><td>01</td><td><a href="docs/01-transformer-bpe.md">Transformer 与 BPE：自注意力为何取代 RNN，文本如何切成 Token</a></td><td>Self-Attention, BPE</td></tr>
+<tr><td>02</td><td><a href="docs/02-rope-yarn.md">RoPE 与 YaRN：旋转位置编码与长上下文扩展</a></td><td>RoPE, NTK, YaRN</td></tr>
+<tr><td>03</td><td><a href="docs/03-mha-gqa-mla.md">从 MHA、GQA 到 MLA：注意力机制如何压缩 KV Cache</a></td><td>MHA, MQA, GQA, MLA</td></tr>
+<tr><td>04</td><td><a href="docs/04-moe.md">MoE 混合专家：稀疏路由与负载均衡</a></td><td>MoE, Shared Experts, Aux-Loss-Free</td></tr>
+<tr><td colspan="3"><b>模块二 · 训练进化</b>　大规模训练、低成本微调与推理能力训练</td></tr>
+<tr><td>05</td><td><a href="docs/05-3d-parallel-zero.md">3D 并行与 ZeRO / FSDP：分布式训练如何切分模型与显存</a></td><td>DP / TP / PP, ZeRO, FSDP</td></tr>
+<tr><td>06</td><td><a href="docs/06-lora-qlora.md">LoRA 与 QLoRA：低秩微调的原理与实践</a></td><td>LoRA, QLoRA, NF4, DoRA</td></tr>
+<tr><td>07</td><td><a href="docs/07-ppo-dpo.md">从 PPO 到 DPO：大模型的偏好对齐</a></td><td>RLHF / PPO, DPO, SimPO</td></tr>
+<tr><td>08</td><td><a href="docs/08-grpo-rlvr.md">GRPO 与 RLVR：推理模型的强化学习训练</a></td><td>GRPO, RLVR, DAPO, Dr.GRPO</td></tr>
+<tr><td colspan="3"><b>模块三 · 推理榨干</b>　显存带宽、显存碎片与单 Token 成本</td></tr>
+<tr><td>09</td><td><a href="docs/09-flash-paged-attention.md">FlashAttention 与 PagedAttention：面向显存层级的注意力优化</a></td><td>Online Softmax, Tiling, vLLM</td></tr>
+<tr><td>10</td><td><a href="docs/10-speculative-quantization.md">投机解码与低比特量化（AWQ / FP8）：降低推理成本的两条路径</a></td><td>EAGLE, MTP, AWQ, FP8</td></tr>
+<tr><td colspan="3"><b>模块四 · 系统外挂</b>　实时知识与工具调用</td></tr>
+<tr><td>11</td><td><a href="docs/11-hnsw-react.md">HNSW 混合检索与 ReAct 智能体：为大模型接入外部知识与工具</a></td><td>HNSW, BM25, RRF, ReAct</td></tr>
+</tbody>
+</table>
 
 ## 怎么读
 
