@@ -1,0 +1,51 @@
+<svg viewBox="0 0 680 292" xmlns="http://www.w3.org/2000/svg">
+  <rect data-bg="1" x="0" y="0" width="100%" height="100%" rx="14" fill="#ffffff"/>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif; font-weight: 400; stroke: none; }
+    .t-l1, .t-l2 { fill: #111111; }
+    .t-l1 { font-size: 15px; }
+    .t-l2 { font-family: ui-monospace, monospace; font-size: 13px; font-style: italic; }
+    .t-l4 { font-size: 13px; fill: #5f6368; }
+    .node-step { fill: #f2f0f0; stroke: none; }
+    .node-focal { fill: #dcf1ff; stroke: #3186ff; stroke-width: 1.25; }
+    .node-store { fill: #e8e6e6; stroke: #727676; stroke-width: 1; }
+    .edge-arrow, .caret { fill: none; stroke: #111111; stroke-width: 1.3; stroke-linecap: round; }
+    .edge-arrow { stroke-dasharray: 0 4; marker-end: url(#lumi-caret-10); }
+    .edge-accent { fill: none; stroke: #3186ff; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 0 4; marker-end: url(#lumi-caret-10-accent); }
+    .caret-accent { fill: none; stroke: #3186ff; stroke-width: 1.4; stroke-linecap: round; }
+    .divider { fill: none; stroke: #d8d8d8; stroke-width: 1; stroke-dasharray: 4 4; }
+  </style>
+  <defs>
+    <marker id="lumi-caret-10" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+      <path class="caret" d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke-linejoin="round"/>
+    </marker>
+    <marker id="lumi-caret-10-accent" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+      <path class="caret-accent" d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <text class="t-l4" x="20" y="24" text-anchor="start" dominant-baseline="central">GRPO + RLVR（彻底砍掉 Critic 与神经 RM，组内自比）</text>
+  <rect class="node-step" x="16" y="46" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="102" y="74" text-anchor="middle" dominant-baseline="central">同题采样 G 条</text>
+  <text class="t-l4" x="102" y="96" text-anchor="middle" dominant-baseline="central">生成多条思维链</text>
+  <line class="edge-arrow" x1="196" y1="84" x2="246" y2="84"/>
+  <rect class="node-store" x="254" y="46" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="340" y="74" text-anchor="middle" dominant-baseline="central">客观规则验算</text>
+  <text class="t-l4" x="340" y="96" text-anchor="middle" dominant-baseline="central">单测 · 数学对错</text>
+  <line class="edge-accent" x1="434" y1="84" x2="484" y2="84"/>
+  <rect class="node-focal" x="492" y="46" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="578" y="74" text-anchor="middle" dominant-baseline="central">组内相对优势</text>
+  <text class="t-l4" x="578" y="96" text-anchor="middle" dominant-baseline="central">砍 Critic · 省显存</text>
+  <line class="divider" x1="16" y1="150" x2="664" y2="150"/>
+  <text class="t-l4" x="20" y="176" text-anchor="start" dominant-baseline="central">涌现飞轮（从 Pre-train 转向 Test-Time Compute）</text>
+  <rect class="node-step" x="16" y="198" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="102" y="226" text-anchor="middle" dominant-baseline="central">长思维链涌现</text>
+  <text class="t-l4" x="102" y="248" text-anchor="middle" dominant-baseline="central">反思 · 回溯 · 验算</text>
+  <line class="edge-accent" x1="196" y1="236" x2="246" y2="236"/>
+  <rect class="node-focal" x="254" y="198" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="340" y="226" text-anchor="middle" dominant-baseline="central">策略裁剪更新</text>
+  <text class="t-l4" x="340" y="248" text-anchor="middle" dominant-baseline="central">KL 锚定 · 稳步攀升</text>
+  <line class="edge-accent" x1="434" y1="236" x2="484" y2="236"/>
+  <rect class="node-focal" x="492" y="198" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="578" y="226" text-anchor="middle" dominant-baseline="central">思考时间换智商</text>
+  <text class="t-l2" x="578" y="248" text-anchor="middle" dominant-baseline="central">Test-Time Scaling</text>
+</svg>

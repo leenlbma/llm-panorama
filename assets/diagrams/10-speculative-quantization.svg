@@ -1,0 +1,49 @@
+<svg viewBox="0 0 680 292" xmlns="http://www.w3.org/2000/svg">
+  <rect data-bg="1" x="0" y="0" width="100%" height="100%" rx="14" fill="#ffffff"/>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif; font-weight: 400; stroke: none; }
+    .t-l1 { fill: #111111; font-size: 15px; }
+    .t-l4 { font-size: 13px; fill: #5f6368; }
+    .node-step { fill: #f2f0f0; stroke: none; }
+    .node-focal { fill: #dcf1ff; stroke: #3186ff; stroke-width: 1.25; }
+    .node-store { fill: #e8e6e6; stroke: #727676; stroke-width: 1; }
+    .edge-arrow, .caret { fill: none; stroke: #111111; stroke-width: 1.3; stroke-linecap: round; }
+    .edge-arrow { stroke-dasharray: 0 4; marker-end: url(#lumi-caret-12); }
+    .edge-accent { fill: none; stroke: #3186ff; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 0 4; marker-end: url(#lumi-caret-12-accent); }
+    .caret-accent { fill: none; stroke: #3186ff; stroke-width: 1.4; stroke-linecap: round; }
+    .divider { fill: none; stroke: #d8d8d8; stroke-width: 1; stroke-dasharray: 4 4; }
+  </style>
+  <defs>
+    <marker id="lumi-caret-12" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+      <path class="caret" d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke-linejoin="round"/>
+    </marker>
+    <marker id="lumi-caret-12-accent" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+      <path class="caret-accent" d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <text class="t-l4" x="20" y="24" text-anchor="start" dominant-baseline="central">投机解码（一趟搬运权重，并行验收 K 个词 · 分布 100% 无损）</text>
+  <rect class="node-step" x="16" y="46" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="102" y="74" text-anchor="middle" dominant-baseline="central">小模型连猜 K 词</text>
+  <text class="t-l4" x="102" y="96" text-anchor="middle" dominant-baseline="central">Draft / EAGLE / MTP</text>
+  <line class="edge-accent" x1="196" y1="84" x2="246" y2="84"/>
+  <rect class="node-focal" x="254" y="46" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="340" y="74" text-anchor="middle" dominant-baseline="central">大模型并行验收</text>
+  <text class="t-l4" x="340" y="96" text-anchor="middle" dominant-baseline="central">单次前向算 K+1 位</text>
+  <line class="edge-accent" x1="434" y1="84" x2="484" y2="84"/>
+  <rect class="node-focal" x="492" y="46" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="578" y="74" text-anchor="middle" dominant-baseline="central">拒绝采样收尾</text>
+  <text class="t-l4" x="578" y="96" text-anchor="middle" dominant-baseline="central">零掉点 · 提速 2–3×</text>
+  <line class="divider" x1="16" y1="150" x2="664" y2="150"/>
+  <text class="t-l4" x="20" y="176" text-anchor="start" dominant-baseline="central">低比特量化（压缩权重与激活，直接砍掉 50%–75% 显存搬运量）</text>
+  <rect class="node-step" x="16" y="198" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="102" y="226" text-anchor="middle" dominant-baseline="central">FP16 原始权重</text>
+  <text class="t-l4" x="102" y="248" text-anchor="middle" dominant-baseline="central">70B 占 140 GB</text>
+  <line class="edge-arrow" x1="196" y1="236" x2="246" y2="236"/>
+  <rect class="node-store" x="254" y="198" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="340" y="226" text-anchor="middle" dominant-baseline="central">驯服 1% 离群值</text>
+  <text class="t-l4" x="340" y="248" text-anchor="middle" dominant-baseline="central">AWQ 缩放 · FP8 分块</text>
+  <line class="edge-accent" x1="434" y1="236" x2="484" y2="236"/>
+  <rect class="node-focal" x="492" y="198" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="578" y="226" text-anchor="middle" dominant-baseline="central">FP8 / INT4 落地</text>
+  <text class="t-l4" x="578" y="248" text-anchor="middle" dominant-baseline="central">显存减半 · 吞吐翻倍</text>
+</svg>

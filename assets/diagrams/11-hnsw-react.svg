@@ -1,0 +1,49 @@
+<svg viewBox="0 0 680 292" xmlns="http://www.w3.org/2000/svg">
+  <rect data-bg="1" x="0" y="0" width="100%" height="100%" rx="14" fill="#ffffff"/>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif; font-weight: 400; stroke: none; }
+    .t-l1 { fill: #111111; font-size: 15px; }
+    .t-l4 { font-size: 13px; fill: #5f6368; }
+    .node-step { fill: #f2f0f0; stroke: none; }
+    .node-focal { fill: #dcf1ff; stroke: #3186ff; stroke-width: 1.25; }
+    .node-store { fill: #e8e6e6; stroke: #727676; stroke-width: 1; }
+    .edge-arrow, .caret { fill: none; stroke: #111111; stroke-width: 1.3; stroke-linecap: round; }
+    .edge-arrow { stroke-dasharray: 0 4; marker-end: url(#lumi-caret-13); }
+    .edge-accent { fill: none; stroke: #3186ff; stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 0 4; marker-end: url(#lumi-caret-13-accent); }
+    .caret-accent { fill: none; stroke: #3186ff; stroke-width: 1.4; stroke-linecap: round; }
+    .divider { fill: none; stroke: #d8d8d8; stroke-width: 1; stroke-dasharray: 4 4; }
+  </style>
+  <defs>
+    <marker id="lumi-caret-13" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+      <path class="caret" d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke-linejoin="round"/>
+    </marker>
+    <marker id="lumi-caret-13-accent" viewBox="0 0 10 10" refX="7.5" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto">
+      <path class="caret-accent" d="M 3 1.2 L 7.5 5 L 3 8.8" fill="none" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <text class="t-l4" x="20" y="24" text-anchor="start" dominant-baseline="central">实时外脑 · 混合检索 RAG（语义召回 + 关键词精确匹配）</text>
+  <rect class="node-step" x="16" y="46" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="102" y="74" text-anchor="middle" dominant-baseline="central">双路并行召回</text>
+  <text class="t-l4" x="102" y="96" text-anchor="middle" dominant-baseline="central">HNSW 向量 + BM25</text>
+  <line class="edge-arrow" x1="196" y1="84" x2="246" y2="84"/>
+  <rect class="node-store" x="254" y="46" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="340" y="74" text-anchor="middle" dominant-baseline="central">RRF 排名融合</text>
+  <text class="t-l4" x="340" y="96" text-anchor="middle" dominant-baseline="central">免调参跨尺度合并</text>
+  <line class="edge-accent" x1="434" y1="84" x2="484" y2="84"/>
+  <rect class="node-focal" x="492" y="46" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="578" y="74" text-anchor="middle" dominant-baseline="central">交叉编码精排</text>
+  <text class="t-l4" x="578" y="96" text-anchor="middle" dominant-baseline="central">Cross-Encoder Top5</text>
+  <line class="divider" x1="16" y1="150" x2="664" y2="150"/>
+  <text class="t-l4" x="20" y="176" text-anchor="start" dominant-baseline="central">真实行动力 · ReAct 闭环（思考 → 调用工具 → 观测纠错）</text>
+  <rect class="node-step" x="16" y="198" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="102" y="226" text-anchor="middle" dominant-baseline="central">Thought 拆解规划</text>
+  <text class="t-l4" x="102" y="248" text-anchor="middle" dominant-baseline="central">判断缺什么真实事实</text>
+  <line class="edge-accent" x1="196" y1="236" x2="246" y2="236"/>
+  <rect class="node-focal" x="254" y="198" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="340" y="226" text-anchor="middle" dominant-baseline="central">Action 工具调用</text>
+  <text class="t-l4" x="340" y="248" text-anchor="middle" dominant-baseline="central">查库 · 调 API · 跑代码</text>
+  <line class="edge-accent" x1="434" y1="236" x2="484" y2="236"/>
+  <rect class="node-focal" x="492" y="198" width="172" height="76" rx="38"/>
+  <text class="t-l1" x="578" y="226" text-anchor="middle" dominant-baseline="central">Observation 纠错</text>
+  <text class="t-l4" x="578" y="248" text-anchor="middle" dominant-baseline="central">读真实反馈循环收敛</text>
+</svg>

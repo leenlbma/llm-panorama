@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>大模型全栈算法地图 · 3:4 极简卡片排版工具</title>
+  <style>
+    :root {
+      --ui-bg: #f5f5f7;
+      --ui-surface: #ffffff;
+      --ui-surface-alt: #f0f0f3;
+      --ui-border: #e5e5ea;
+      --ui-text: #1d1d1f;
+      --ui-text-secondary: #6e6e73;
+      --ui-accent: #0066ff;
+      --ui-accent-hover: #0052cc;
+      --ui-accent-soft: #eef5ff;
+      --ui-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      --ui-card-shadow: 0 20px 50px rgba(0, 0, 0, 0.12);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", Inter, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--ui-border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ui-accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--ui-text-secondary);
+      background: var(--ui-surface-alt);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--ui-surface-alt);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ui-text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: var(--font-sans);
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--ui-surface);
+      color: var(--ui-text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn {
+      border: 1px solid var(--ui-border);
+      background: var(--ui-surface);
+      color: var(--ui-text);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      font-family: var(--font-sans);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--ui-surface-alt);
+    }
+
+    .btn-primary {
+      background: var(--ui-accent);
+      border-color: var(--ui-accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--ui-accent-hover);
+      border-color: var(--ui-accent-hover);
+    }
+
+    .btn-dark {
+      background: #1d1d1f;
+      border-color: #1d1d1f;
+      color: #ffffff;
+    }
+
+    .btn-dark:hover {
+      background: #333336;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 204px minmax(0, 1fr) 310px;
+      min-height: calc(100vh - 59px);
+    }
+
+    /* Left Rail */
+    .rail {
+      background: var(--ui-surface);
+      border-right: 1px solid var(--ui-border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      max-height: calc(100vh - 59px);
+    }
+
+    .rail-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ui-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0 4px 4px;
+    }
+
+    .thumb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .thumb-item {
+      border: 2px solid transparent;
+      background: var(--ui-bg);
+      border-radius: 12px;
+      padding: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .thumb-item:hover {
+      border-color: #c7c7cc;
+    }
+
+    .thumb-item.active {
+      border-color: var(--ui-accent);
+      background: var(--ui-accent-soft);
+    }
+
+    .thumb-canvas-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .thumb-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .thumb-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ui-text);
+      padding: 0 2px;
+    }
+
+    .thumb-idx {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ui-text-secondary);
+    }
+
+    /* Center Stage */
+    .stage {
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 18px;
+      overflow-y: auto;
+      max-height: calc(100vh - 59px);
+    }
+
+    .single-stage-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .card-frame {
+      width: min(100%, 490px);
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--ui-card-shadow);
+      background: #fafafa;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      position: relative;
+    }
+
+    .card-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .nav-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ui-surface-alt);
+      color: var(--ui-text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: background 0.15s ease;
+    }
+
+    .nav-arrow:hover {
+      background: #e2e2e7;
+    }
+
+    .nav-status {
+      font-size: 13px;
+      font-family: var(--font-mono);
+      color: var(--ui-text);
+      min-width: 120px;
+      text-align: center;
+    }
+
+    /* Grid Overview Mode */
+    .grid-stage {
+      width: 100%;
+      max-width: 1040px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .grid-card-box {
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .grid-card-box:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--ui-shadow);
+    }
+
+    .grid-canvas-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+    }
+
+    .grid-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .grid-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ui-text);
+    }
+
+    .btn-xs {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    /* Right Inspector */
+    .inspector {
+      background: var(--ui-surface);
+      border-left: 1px solid var(--ui-border);
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      max-height: calc(100vh - 59px);
+    }
+
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--ui-border);
+    }
+
+    .panel-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ui-text-secondary);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .swatch:hover {
+      transform: scale(1.08);
+    }
+
+    .swatch.active {
+      box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--ui-text);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ui-text-secondary);
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--ui-border);
+      background: var(--ui-bg);
+      color: var(--ui-text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .input:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--ui-accent);
+      background: #ffffff;
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 64px;
+      line-height: 1.45;
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      color: var(--ui-text-secondary);
+      line-height: 1.5;
+    }
+
+    .copy-box {
+      background: var(--ui-bg);
+      border: 1px solid var(--ui-border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: var(--ui-text);
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(29, 29, 31, 0.94);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 168px minmax(0, 1fr);
+      }
+      .inspector {
+        grid-column: 1 / -1;
+        max-height: none;
+        border-left: none;
+        border-top: 1px solid var(--ui-border);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .rail {
+        max-height: none;
+        border-right: none;
+        border-bottom: 1px solid var(--ui-border);
+        padding: 12px;
+      }
+      .thumb-list {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .thumb-item {
+        min-width: 96px;
+        width: 96px;
+        flex-shrink: 0;
+      }
+      .stage {
+        max-height: none;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" id="brandDot"></span>
+      <span class="brand-title">大模型全栈算法地图 · 卡片工作台</span>
+      <span class="brand-badge">3:4 · 1080×1440</span>
+    </div>
+    <div class="topbar-actions">
+      <div class="segmented" role="tablist" aria-label="视图模式">
+        <button type="button" class="seg-btn active" id="btnModeSingle">单卡精修</button>
+        <button type="button" class="seg-btn" id="btnModeGrid">6 卡全景</button>
+      </div>
+      <button type="button" class="btn" id="btnExportCurrent">导出当前 PNG</button>
+      <button type="button" class="btn btn-primary" id="btnExportAll">一键导出全部 6 张</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Thumbnail Rail -->
+    <aside class="rail">
+      <div class="rail-label">卡片序列 (01–06)</div>
+      <div class="thumb-list" id="thumbList"></div>
+    </aside>
+
+    <!-- Center Preview Stage -->
+    <section class="stage">
+      <div class="single-stage-wrap" id="singleStage">
+        <div class="card-frame">
+          <canvas id="mainCanvas" width="1080" height="1440"></canvas>
+        </div>
+        <div class="stage-nav">
+          <button type="button" class="nav-arrow" id="btnPrev" aria-label="上一张">←</button>
+          <span class="nav-status" id="navStatus">01 / 06 · 封面卡</span>
+          <button type="button" class="nav-arrow" id="btnNext" aria-label="下一张">→</button>
+        </div>
+      </div>
+
+      <div class="grid-stage hidden" id="gridStage"></div>
+    </section>
+
+    <!-- Right Inspector -->
+    <aside class="inspector">
+      <div class="panel-section">
+        <div class="section-title">视觉风格</div>
+        <div class="segmented" style="width: 100%;">
+          <button type="button" class="seg-btn active" id="btnThemeLight" style="flex:1;">极简白底</button>
+          <button type="button" class="seg-btn" id="btnThemeDark" style="flex:1;">Keynote 深黑</button>
+        </div>
+
+        <div class="field" style="margin-top: 4px;">
+          <label>主强调色</label>
+          <div class="swatch-row" id="accentSwatches">
+            <button type="button" class="swatch active" data-color="#0066FF" style="background:#0066FF;" title="科技蓝"></button>
+            <button type="button" class="swatch" data-color="#4F46E5" style="background:#4F46E5;" title="极光靛"></button>
+            <button type="button" class="swatch" data-color="#059669" style="background:#059669;" title="翡翠绿"></button>
+            <button type="button" class="swatch" data-color="#EA580C" style="background:#EA580C;" title="信号橙"></button>
+            <button type="button" class="swatch" data-color="#111111" style="background:#111111;" title="曜石黑"></button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 4px;">
+          <label>导出分辨率</label>
+          <div class="segmented" style="width: 100%;">
+            <button type="button" class="seg-btn active" id="btnScale1" style="flex:1;">1× (1080×1440)</button>
+            <button type="button" class="seg-btn" id="btnScale2" style="flex:1;">2× (2160×2880)</button>
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 4px;">
+          <label for="inputWatermark">页脚署名 / 合集角标</label>
+          <input type="text" class="input" id="inputWatermark" value="大模型核心算法全景 · 序篇 00" placeholder="输入自定义署名或留空">
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-title" id="editorSectionTitle">当前卡片微调 (01 封面卡)</div>
+        <div class="field">
+          <label for="editTitle">主标题（支持换行）</label>
+          <textarea class="textarea" id="editTitle" rows="2"></textarea>
+        </div>
+        <div class="field" id="editSubtitleWrap">
+          <label for="editSubtitle">副标题 / 补充说明</label>
+          <input type="text" class="input" id="editSubtitle">
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-xs" id="btnResetCard" style="flex:1; justify-content:center;">重置本卡文案</button>
+        </div>
+        <p class="hint-text">键盘左右键可快速切换卡片。导出文件为原生高分辨率无损 PNG，与预览 100% 一致。</p>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-title">配套发布正文</div>
+        <div class="copy-box" id="postCaption">别再背缩写！一张图看懂大模型全栈算法地图
+
+这几年大模型新词层出不穷，从 RoPE、MLA、MoE 到 GRPO、PagedAttention，很多同行都觉得追不过来。把视角拉高一层看，所有留下来的算法都在解决三个工程现实：算力并行墙、智能数据墙、访存延迟墙。
+
+接下来用 11 篇专题，拒绝公式堆砌，按“工程痛点 → 直觉图解 → 核心公式 → 落地代价”把底层算法讲透。先存下这张地图，评论区告诉我最想先看哪一篇？
+
+#大模型算法 #AI工程 #LLM #深度学习 #技术架构 #推理优化</div>
+        <button type="button" class="btn btn-dark" id="btnCopyCaption" style="width:100%; justify-content:center;">复制配文与标签</button>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const CARD_W = 1080;
+      const CARD_H = 1440;
+      const FONT_SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", Inter, sans-serif';
+      const FONT_MONO = '"SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+      const DEFAULT_CARDS = [
+        {
+          id: '01_cover',
+          shortName: '封面卡',
+          badge: 'SERIES 00 · 全景序篇',
+          title: '大模型时代，\n必须要知道的\n算法有哪些？',
+          subtitle: '一张全景地图，打通 20+ 核心缩写背后的底层逻辑',
+          hasSubtitle: true
+        },
+        {
+          id: '02_three_walls',
+          shortName: '三堵物理墙',
+          title: '所有大模型算法，\n都是对抗物理极限的杠杆',
+          subtitle: '跳出论文名词焦虑，看清底层演进主线',
+          hasSubtitle: true
+        },
+        {
+          id: '03_arch_train',
+          shortName: '架构与训练',
+          title: '上半场：把模型做大、做长、做聪明',
+          subtitle: '架构破局 + 训练进化',
+          hasSubtitle: false
+        },
+        {
+          id: '04_infer_agent',
+          shortName: '推理与系统',
+          title: '下半场：决定商业化生死的最后一公里',
+          subtitle: '推理榨干 + 系统外挂',
+          hasSubtitle: false
+        },
+        {
+          id: '05_role_guide',
+          shortName: '角色跳读指南',
+          title: '时间有限？按你的角色直接跳读',
+          subtitle: '不同岗位的最高效学习路径',
+          hasSubtitle: true
+        },
+        {
+          id: '06_catalog',
+          shortName: '11 篇目录卡',
+          title: '《大模型核心算法全景》11 篇目录',
+          subtitle: '每篇只讲 4 件事：痛点 · 图解 · 公式 · 代价',
+          hasSubtitle: true
+        }
+      ];
+
+      const state = {
+        cards: DEFAULT_CARDS.map(c => ({ ...c })),
+        currentIndex: 0,
+        viewMode: 'single', // 'single' | 'grid'
+        theme: 'light', // 'light' | 'dark'
+        accent: '#0066FF',
+        exportScale: 1,
+        watermark: '大模型核心算法全景 · 序篇 00'
+      };
+
+      const mainCanvas = document.getElementById('mainCanvas');
+      const thumbList = document.getElementById('thumbList');
+      const gridStage = document.getElementById('gridStage');
+      const singleStage = document.getElementById('singleStage');
+      const navStatus = document.getElementById('navStatus');
+      const editorSectionTitle = document.getElementById('editorSectionTitle');
+      const editTitle = document.getElementById('editTitle');
+      const editSubtitle = document.getElementById('editSubtitle');
+      const editSubtitleWrap = document.getElementById('editSubtitleWrap');
+      const inputWatermark = document.getElementById('inputWatermark');
+      const brandDot = document.getElementById('brandDot');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.substring(0, 2), 16);
+        const g = parseInt(clean.substring(2, 4), 16);
+        const b = parseInt(clean.substring(4, 6), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      function getPalette() {
+        const isDark = state.theme === 'dark';
+        const accent = isDark && state.accent === '#111111' ? '#E5E7EB' : state.accent;
+        return {
+          isDark,
+          bg: isDark ? '#0B0B0E' : '#FAFAFA',
+          card: isDark ? '#151519' : '#FFFFFF',
+          cardSub: isDark ? '#1C1C22' : '#F3F4F6',
+          border: isDark ? '#27272E' : '#E5E7EB',
+          divider: isDark ? '#23232A' : '#EFEFF4',
+          text: isDark ? '#F5F5F7' : '#111111',
+          textSub: isDark ? '#9898A0' : '#6B7280',
+          textFaint: isDark ? '#3A3A44' : '#D1D5DB',
+          accent,
+          accentSoft: hexToRgba(accent, isDark ? 0.18 : 0.09),
+          accentBorder: hexToRgba(accent, isDark ? 0.45 : 0.25),
+          bannerBg: isDark ? '#1E1E26' : '#111111',
+          bannerText: '#FFFFFF',
+          bannerSub: isDark ? '#A1A1AA' : '#D1D5DB'
+        };
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function fillStrokeRect(ctx, x, y, w, h, r, fill, stroke, lineWidth = 1.5) {
+        roundRect(ctx, x, y, w, h, r);
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        }
+      }
+
+      function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        const paragraphs = String(text || '').split('\n');
+        let currY = y;
+        for (const para of paragraphs) {
+          let line = '';
+          for (const ch of para) {
+            const test = line + ch;
+            if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+              ctx.fillText(line, x, currY);
+              line = ch;
+              currY += lineHeight;
+            } else {
+              line = test;
+            }
+          }
+          ctx.fillText(line, x, currY);
+          currY += lineHeight;
+        }
+        return currY;
+      }
+
+      function drawPill(ctx, text, x, y, opts) {
+        const {
+          fontSize = 22,
+          weight = 600,
+          font = FONT_SANS,
+          padX = 20,
+          height = 44,
+          fill,
+          stroke = null,
+          color,
+          alignRight = false
+        } = opts;
+        ctx.font = `${weight} ${fontSize}px ${font}`;
+        const tw = ctx.measureText(text).width;
+        const w = tw + padX * 2;
+        const drawX = alignRight ? x - w : x;
+        fillStrokeRect(ctx, drawX, y, w, height, height / 2, fill, stroke, 1.5);
+        ctx.fillStyle = color;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(text, drawX + padX, y + height / 2 + 1);
+        return w;
+      }
+
+      function drawHeaderFooter(ctx, index, pal, showTopBar) {
+        const padX = 80;
+        if (showTopBar) {
+          ctx.textBaseline = 'middle';
+          ctx.textAlign = 'left';
+          ctx.font = `500 22px ${FONT_SANS}`;
+          ctx.fillStyle = pal.textSub;
+          ctx.fillText('大模型核心算法全景 · 序篇', padX, 82);
+
+          ctx.textAlign = 'right';
+          ctx.font = `600 22px ${FONT_MONO}`;
+          ctx.fillText(`0${index + 1} / 06`, CARD_W - padX, 82);
+
+          ctx.beginPath();
+          ctx.moveTo(padX, 114);
+          ctx.lineTo(CARD_W - padX, 114);
+          ctx.strokeStyle = pal.divider;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        // Bottom Footer
+        const footY = 1368;
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.font = `500 21px ${FONT_SANS}`;
+        ctx.fillStyle = pal.textSub;
+        if (state.watermark.trim()) {
+          ctx.fillText(state.watermark.trim(), padX, footY);
+        }
+
+        // 6 minimal pagination dots on bottom right
+        const total = 6;
+        const activeW = 28;
+        const dotSize = 8;
+        const gap = 10;
+        const totalW = (total - 1) * dotSize + activeW + (total - 1) * gap;
+        let dx = CARD_W - padX - totalW;
+        for (let i = 0; i < total; i++) {
+          const isAct = i === index;
+          const w = isAct ? activeW : dotSize;
+          fillStrokeRect(ctx, dx, footY - dotSize / 2, w, dotSize, 4, isAct ? pal.accent : pal.textFaint, null);
+          dx += w + gap;
+        }
+      }
+
+      function drawCard1(ctx, card, pal) {
+        const padX = 80;
+        drawPill(ctx, card.badge || 'SERIES 00 · 全景序篇', padX, 88, {
+          fontSize: 21,
+          font: FONT_MONO,
+          padX: 22,
+          height: 44,
+          fill: pal.accentSoft,
+          stroke: pal.accentBorder,
+          color: pal.accent
+        });
+
+        // Hero Title
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `700 76px ${FONT_SANS}`;
+        ctx.fillStyle = pal.text;
+        const nextY = wrapText(ctx, card.title, padX, 186, CARD_W - padX * 2, 98);
+
+        // Subtitle
+        ctx.font = `400 30px ${FONT_SANS}`;
+        ctx.fillStyle = pal.textSub;
+        wrapText(ctx, card.subtitle, padX, Math.min(nextY + 26, 512), CARD_W - padX * 2, 46);
+
+        // Ambient algorithm tags grid (subtle texture)
+        const tagRows = [
+          ['Transformer', 'BPE', 'RoPE', 'GQA', 'MLA'],
+          ['MoE', '3D Parallel', 'ZeRO', 'LoRA', 'DPO'],
+          ['GRPO', 'RLVR', 'MCTS', 'FlashAttention'],
+          ['PagedAttention', 'AWQ', 'FP8', 'HNSW', 'ReAct']
+        ];
+        let ty = 636;
+        tagRows.forEach((row, rIdx) => {
+          let tx = padX + (rIdx % 2 === 1 ? 26 : 0);
+          row.forEach(tag => {
+            ctx.font = `500 22px ${FONT_MONO}`;
+            const tw = ctx.measureText(tag).width + 34;
+            if (tx + tw <= CARD_W - padX) {
+              fillStrokeRect(ctx, tx, ty, tw, 46, 23, pal.cardSub, pal.border, 1);
+              ctx.fillStyle = pal.textSub;
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(tag, tx + 17, ty + 24);
+              tx += tw + 14;
+            }
+          });
+          ty += 64;
+        });
+
+        // Floating Core Callout Card
+        ctx.save();
+        ctx.shadowColor = pal.isDark ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0.08)';
+        ctx.shadowBlur = 40;
+        ctx.shadowOffsetY = 14;
+        fillStrokeRect(ctx, padX, 926, CARD_W - padX * 2, 214, 28, pal.card, pal.border, 1.5);
+        ctx.restore();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `500 28px ${FONT_SANS}`;
+        ctx.fillStyle = pal.textSub;
+        ctx.fillText('别再死记硬背论文缩写', CARD_W / 2, 996);
+
+        // Mixed accent line: "它们本质上只在死磕 3 堵物理墙"
+        const pre = '它们本质上只在死磕 ';
+        const num = '3';
+        const post = ' 堵物理墙';
+        ctx.font = `700 44px ${FONT_SANS}`;
+        const wPre = ctx.measureText(pre).width;
+        const wPost = ctx.measureText(post).width;
+        ctx.font = `800 54px ${FONT_MONO}`;
+        const wNum = ctx.measureText(num).width;
+        const startX = (CARD_W - (wPre + wNum + wPost)) / 2;
+
+        ctx.textAlign = 'left';
+        ctx.font = `700 44px ${FONT_SANS}`;
+        ctx.fillStyle = pal.text;
+        ctx.fillText(pre, startX, 1068);
+        ctx.font = `800 54px ${FONT_MONO}`;
+        ctx.fillStyle = pal.accent;
+        ctx.fillText(num, startX + wPre, 1066);
+        ctx.font = `700 44px ${FONT_SANS}`;
+        ctx.fillStyle = pal.text;
+        ctx.fillText(post, startX + wPre + wNum, 1068);
+
+        // Bottom 3 pillar chips
+        const pillars = ['01 算力与并行墙', '02 智能与数据墙', '03 访存与延迟墙'];
+        const colW = (CARD_W - padX * 2 - 28) / 3;
+        pillars.forEach((p, idx) => {
+          const px = padX + idx * (colW + 14);
+          fillStrokeRect(ctx, px, 1184, colW, 76, 16, pal.card, pal.border, 1.5);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `600 24px ${FONT_SANS}`;
+          ctx.fillStyle = pal.text;
+          ctx.fillText(p, px + colW / 2, 1222);
+        });
+
+        drawHeaderFooter(ctx, 0, pal, false);
+      }
+
+      function drawCard2(ctx, card, pal) {
+        const padX = 80;
+        drawHeaderFooter(ctx, 1, pal, true);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `700 46px ${FONT_SANS}`;
+        ctx.fillStyle = pal.text;
+        wrapText(ctx, card.title, padX, 152, CARD_W - padX * 2, 62);
+
+        ctx.font = `400 25px ${FONT_SANS}`;
+        ctx.fillStyle = pal.textSub;
+        ctx.fillText(card.subtitle, padX, 290);
+
+        const walls = [
+          {
+            num: '01',
+            title: '算力与并行墙',
+            desc: '模型越做越大，单卡早已装不下，通信开销吞噬算力。',
+            goal: '核心命题：怎么让万卡高效协同，突破单卡显存极限？'
+          },
+          {
+            num: '02',
+            title: '智能与数据墙',
+            desc: '高质量人类语料见顶，人工打分标注遇到智力天花板。',
+            goal: '核心命题：怎么让模型从“语言接龙”进化到“自主慢思考”？'
+          },
+          {
+            num: '03',
+            title: '访存与延迟墙',
+            desc: '顶级 GPU 推理时算力利用率常低于 10%，卡在显存搬运。',
+            goal: '核心命题：怎么打破带宽瓶颈，把百万 Token 成本砍半？'
+          }
+        ];
+
+        let y = 362;
+        walls.forEach(w => {
+          fillStrokeRect(ctx, padX, y, CARD_W - padX * 2, 294, 24, pal.card, pal.border, 1.5);
+
+          // Number badge
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.font = `700 54px ${FONT_MONO}`;
+          ctx.fillStyle = pal.textFaint;
+          ctx.fillText(w.num, padX + 36, y + 32);
+
+          // Title
+          ctx.font = `700 36px ${FONT_SANS}`;
+          ctx.fillStyle = pal.text;
+          ctx.fillText(w.title, padX + 124, y + 40);
+
+          // Desc
+          ctx.font = `400 25px ${FONT_SANS}`;
+          ctx.fillStyle = pal.textSub;
+          ctx.fillText(w.desc, padX + 36, y + 116);
+
+          // Goal accent bar
+          fillStrokeRect(ctx, padX + 32, y + 186, CARD_W - padX * 2 - 64, 72, 16, pal.accentSoft, pal.accentBorder, 1.2);
+          ctx.font = `600 24px ${FONT_SANS}`;
+          ctx.fillStyle = pal.accent;
+          ctx.textBaseline = 'middle';
+          ctx.fillText(w.goal, padX + 54, y + 222);
+
+          y += 322;
+        });
+      }
+
+      function drawAlgoGroupCard(ctx, x, y, w, h, headerLeft, headerRight, rows, pal) {
+        fillStrokeRect(ctx, x, y, w, h, 24, pal.card, pal.border, 1.5);
+
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.font = `700 26px ${FONT_SANS}`;
+        ctx.fillStyle = pal.accent;
+        ctx.fillText(headerLeft, x + 36, y + 48);
+
+        ctx.textAlign = 'right';
+        ctx.font = `500 22px ${FONT_SANS}`;
+        ctx.fillStyle = pal.textSub;
+        ctx.fillText(headerRight, x + w - 36, y + 48);
+
+        ctx.beginPath();
+        ctx.moveTo(x + 36, y + 84);
+        ctx.lineTo(x + w - 36, y + 84);
+        ctx.strokeStyle = pal.divider;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const availH = h - 98;
+        const rowH = availH / rows.length;
+        rows.forEach((r, idx) => {
+          const ry = y + 90 + idx * rowH;
+          if (idx > 0) {
+            ctx.beginPath();
+            ctx.moveTo(x + 36, ry);
+            ctx.lineTo(x + w - 36, ry);
+            ctx.strokeStyle = pal.divider;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          const midY = ry + rowH / 2;
+          if (r.highlight) {
+            drawPill(ctx, r.name, x + 36, midY - 22, {
+              fontSize: 22,
+              weight: 700,
+              font: FONT_MONO,
+              padX: 16,
+              height: 44,
+              fill: pal.accentSoft,
+              stroke: pal.accentBorder,
+              color: pal.accent
+            });
+          } else {
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.font = `700 24px ${FONT_MONO}`;
+            ctx.fillStyle = pal.text;
+            ctx.fillText(r.name, x + 36, midY);
+          }
+
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.font = `400 24px ${FONT_SANS}`;
+          ctx.fillStyle = pal.textSub;
+          ctx.fillText(r.desc, x + w - 36, midY);
+        });
+      }
+
+      function drawCard3(ctx, card, pal) {
+        const padX = 80;
+        drawHeaderFooter(ctx, 2, pal, true);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `700 44px ${FONT_SANS}`;
+        ctx.fillStyle = pal.text;
+        wrapText(ctx, card.title, padX, 152, CARD_W - padX * 2, 58);
+
+        drawAlgoGroupCard(
+          ctx,
+          padX,
+          248,
+          CARD_W - padX * 2,
+          500,
+          '第一层 · 架构破局',
+          '向数学借空间',
+          [
+            { name: 'Transformer & BPE', desc: '并行算力底座 + 语言高效压缩' },
+            { name: 'RoPE', desc: '复数旋转编码，撑起百万级长上下文' },
+            { name: 'GQA & MLA', desc: '压缩 KV 显存，缓解长文本显存爆炸', highlight: true },
+            { name: 'MoE 混合专家', desc: '稀疏激活专家，万亿参数百亿算力', highlight: true }
+          ],
+          pal
+        );
+
+        drawAlgoGroupCard(
+          ctx,
+          padX,
+          778,
+          CARD_W - padX * 2,
+          500,
+          '第二层 · 训练进化',
+          '从背书到慢思考',
+          [
+            { name: '3D 并行 & ZeRO', desc: '万卡显存切割术，解决“训得动”' },
+            { name: 'LoRA / QLoRA', desc: '只改 1% 参数，低成本完成领域适配' },
+            { name: 'PPO & DPO', desc: '人类偏好对齐，让模型真正听懂人话' },
+            { name: 'GRPO & RLVR', desc: '可验证规则奖励，激发长思维链', highlight: true }
+          ],
+          pal
+        );
+      }
+
+      function drawCard4(ctx, card, pal) {
+        const padX = 80;
+        drawHeaderFooter(ctx, 3, pal, true);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `700 44px ${FONT_SANS}`;
+        ctx.fillStyle = pal.text;
+        wrapText(ctx, card.title, padX, 152, CARD_W - padX * 2, 58);
+
+        // Prefill vs Decode Insight Bar
+        const barW = (CARD_W - padX * 2 - 16) / 2;
+        fillStrokeRect(ctx, padX, 238, barW, 74, 16, pal.cardSub, pal.border, 1.2);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `600 22px ${FONT_SANS}`;
+        ctx.fillStyle = pal.text;
+        ctx.fillText('Prefill 首字 · 算力受限', padX + barW / 2, 275);
+
+        fillStrokeRect(ctx, padX + barW + 16, 238, barW, 74, 16, pal.accentSoft, pal.accentBorder, 1.2);
+        ctx.fillStyle = pal.accent;
+        ctx.fillText('Decode 生成 · 访存受限', padX + barW + 16 + barW / 2, 275);
+
+        drawAlgoGroupCard(
+          ctx,
+          padX,
+          342,
+          CARD_W - padX * 2,
+          544,
+          '第三层 · 推理榨干',
+          '死磕硬件层级',
+          [
+            { name: 'FlashAttention', desc: '借片上高速 SRAM 分块，无损提速', highlight: true },
+            { name: 'PagedAttention', desc: '借虚拟内存分页，消灭显存碎片', highlight: true },
+            { name: 'Speculative Dec.', desc: '小模型快写 + 大模型并行批改' },
+            { name: 'AWQ / FP8', desc: '低比特量化压缩，减半显存搬运' }
+          ],
+          pal
+        );
+
+        drawAlgoGroupCard(
+          ctx,
+          padX,
+          916,
+          CARD_W - padX * 2,
+          362,
+          '第四层 · 系统外挂',
+          '从单模型到闭环',
+          [
+            { name: 'HNSW + BM25 + RRF', desc: '混合检索与精排，装上实时外脑' },
+            { name: 'ReAct & 反思循环', desc: '思考 → 调工具 → 看反馈，打通闭环' }
+          ],
+          pal
+        );
+      }
+
+      function drawCard5(ctx, card, pal) {
+        const padX = 80;
+        drawHeaderFooter(ctx, 4, pal, true);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `700 46px ${FONT_SANS}`;
+        ctx.fillStyle = pal.text;
+        wrapText(ctx, card.title, padX, 152, CARD_W - padX * 2, 60);
+
+        ctx.font = `400 25px ${FONT_SANS}`;
+        ctx.fillStyle = pal.textSub;
+        ctx.fillText(card.subtitle, padX, 224);
+
+        const roles = [
+          {
+            role: '算法 / 模型研发',
+            tag: 'P01–04 · P07–08',
+            focus: '主攻：架构演进 + DPO 与 GRPO',
+            detail: '重点建立注意力压缩、MoE 稀疏路由与可验证强化学习的数学直觉，避开旧范式的路径依赖。'
+          },
+          {
+            role: 'Infra / 推理工程师',
+            tag: 'P05 · P09–10',
+            focus: '主攻：3D 并行与 ZeRO + 推理加速与量化',
+            detail: '重点吃透 GPU 显存层级、KV Cache 分页调度、投机解码与低比特量化的系统吞吐优化。'
+          },
+          {
+            role: 'AI 应用 / 系统架构师',
+            tag: 'P03 · P11',
+            focus: '主攻：长文本成本 + 混合检索与 Agent',
+            detail: '重点掌握长上下文显存账、生产级 RAG 混合召回精排与高可靠智能体编排控制流。'
+          }
+        ];
+
+        let y = 296;
+        roles.forEach(item => {
+          fillStrokeRect(ctx, padX, y, CARD_W - padX * 2, 304, 24, pal.card, pal.border, 1.5);
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 34px ${FONT_SANS}`;
+          ctx.fillStyle = pal.text;
+          ctx.fillText(item.role, padX + 38, y + 60);
+
+          drawPill(ctx, item.tag, CARD_W - padX - 36, y + 38, {
+            fontSize: 21,
+            weight: 700,
+            font: FONT_MONO,
+            padX: 18,
+            height: 44,
+            fill: pal.accentSoft,
+            stroke: pal.accentBorder,
+            color: pal.accent,
+            alignRight: true
+          });
+
+          ctx.beginPath();
+          ctx.moveTo(padX + 38, y + 108);
+          ctx.lineTo(CARD_W - padX - 38, y + 108);
+          ctx.strokeStyle = pal.divider;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.font = `600 27px ${FONT_SANS}`;
+          ctx.fillStyle = pal.text;
+          ctx.fillText(item.focus, padX + 38, y + 134);
+
+          ctx.font = `400 24px ${FONT_SANS}`;
+          ctx.fillStyle = pal.textSub;
+          wrapText(ctx, item.detail, padX + 38, y + 186, CARD_W - padX * 2 - 76, 38);
+
+          y += 332;
+        });
+      }
+
+      function drawCard6(ctx, card, pal) {
+        const padX = 80;
+        drawHeaderFooter(ctx, 5, pal, true);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `700 42px ${FONT_SANS}`;
+        ctx.fillStyle = pal.text;
+        wrapText(ctx, card.title, padX, 152, CARD_W - padX * 2, 56);
+
+        const modules = [
+          {
+            label: '模块一 · 架构破局',
+            items: [
+              ['01', 'Transformer & BPE'],
+              ['02', 'RoPE & 长上下文'],
+              ['03', 'GQA & MLA 显存瘦身'],
+              ['04', 'MoE 稀疏路由博弈']
+            ]
+          },
+          {
+            label: '模块二 · 训练进化',
+            items: [
+              ['05', '3D 并行 & ZeRO'],
+              ['06', 'LoRA 微调密码'],
+              ['07', 'PPO vs DPO 对齐'],
+              ['08', 'GRPO 与慢思考']
+            ]
+          },
+          {
+            label: '模块三 & 四 · 推理榨干与系统外挂',
+            items: [
+              ['09', 'FlashAttn & PagedAttn'],
+              ['10', '投机解码与 AWQ / FP8'],
+              ['11', 'HNSW 混合检索 & ReAct']
+            ]
+          }
+        ];
+
+        let y = 236;
+        modules.forEach((mod, mIdx) => {
+          const cardH = mIdx === 2 ? 236 : 236;
+          fillStrokeRect(ctx, padX, y, CARD_W - padX * 2, cardH, 22, pal.card, pal.border, 1.5);
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 24px ${FONT_SANS}`;
+          ctx.fillStyle = pal.accent;
+          ctx.fillText(mod.label, padX + 34, y + 44);
+
+          const colW = (CARD_W - padX * 2 - 84) / 2;
+          mod.items.forEach((it, iIdx) => {
+            const col = iIdx % 2;
+            const row = Math.floor(iIdx / 2);
+            const ix = padX + 34 + col * (colW + 16);
+            const iy = y + 80 + row * 68;
+            const itemW = mIdx === 2 && iIdx === 2 ? CARD_W - padX * 2 - 68 : colW;
+
+            fillStrokeRect(ctx, ix, iy, itemW, 54, 12, pal.cardSub, null);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.font = `700 22px ${FONT_MONO}`;
+            ctx.fillStyle = pal.accent;
+            ctx.fillText(it[0], ix + 18, iy + 28);
+
+            ctx.font = `500 23px ${FONT_SANS}`;
+            ctx.fillStyle = pal.text;
+            ctx.fillText(it[1], ix + 58, iy + 28);
+          });
+
+          y += cardH + 22;
+        });
+
+        // High-contrast bottom banner
+        const bannerY = 1024;
+        fillStrokeRect(ctx, padX, bannerY, CARD_W - padX * 2, 260, 24, pal.bannerBg, pal.isDark ? pal.border : null, 1.5);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = `500 23px ${FONT_SANS}`;
+        ctx.fillStyle = pal.bannerSub;
+        ctx.fillText(card.subtitle, padX + 42, bannerY + 42);
+
+        ctx.beginPath();
+        ctx.moveTo(padX + 42, bannerY + 96);
+        ctx.lineTo(CARD_W - padX - 42, bannerY + 96);
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.font = `600 22px ${FONT_MONO}`;
+        ctx.fillStyle = pal.isDark ? pal.accent : '#60A5FA';
+        ctx.fillText('NEXT EPISODE · 01', padX + 42, bannerY + 122);
+
+        ctx.font = `700 34px ${FONT_SANS}`;
+        ctx.fillStyle = pal.bannerText;
+        ctx.fillText('为什么是 Transformer 统一了整个 AI 世界？', padX + 42, bannerY + 166);
+      }
+
+      function renderCardToCanvas(canvas, index, scale = 1) {
+        canvas.width = CARD_W * scale;
+        canvas.height = CARD_H * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(scale, scale);
+
+        const pal = getPalette();
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+        const card = state.cards[index];
+        if (index === 0) drawCard1(ctx, card, pal);
+        else if (index === 1) drawCard2(ctx, card, pal);
+        else if (index === 2) drawCard3(ctx, card, pal);
+        else if (index === 3) drawCard4(ctx, card, pal);
+        else if (index === 4) drawCard5(ctx, card, pal);
+        else drawCard6(ctx, card, pal);
+
+        ctx.restore();
+      }
+
+      function buildThumbnails() {
+        thumbList.innerHTML = '';
+        state.cards.forEach((card, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'thumb-item' + (idx === state.currentIndex ? ' active' : '');
+          btn.dataset.index = String(idx);
+
+          const wrap = document.createElement('div');
+          wrap.className = 'thumb-canvas-wrap';
+          const c = document.createElement('canvas');
+          renderCardToCanvas(c, idx, 0.25);
+          wrap.appendChild(c);
+
+          const meta = document.createElement('div');
+          meta.className = 'thumb-meta';
+          meta.innerHTML = `<span>${card.shortName}</span><span class="thumb-idx">0${idx + 1}</span>`;
+
+          btn.appendChild(wrap);
+          btn.appendChild(meta);
+          btn.addEventListener('click', () => {
+            state.currentIndex = idx;
+            if (state.viewMode !== 'single') {
+              setViewMode('single');
+            }
+            syncUI();
+          });
+          thumbList.appendChild(btn);
+        });
+      }
+
+      function buildGrid() {
+        gridStage.innerHTML = '';
+        state.cards.forEach((card, idx) => {
+          const box = document.createElement('div');
+          box.className = 'grid-card-box';
+
+          const wrap = document.createElement('div');
+          wrap.className = 'grid-canvas-wrap';
+          const c = document.createElement('canvas');
+          renderCardToCanvas(c, idx, 0.5);
+          wrap.appendChild(c);
+          wrap.addEventListener('click', () => {
+            state.currentIndex = idx;
+            setViewMode('single');
+            syncUI();
+          });
+
+          const foot = document.createElement('div');
+          foot.className = 'grid-card-foot';
+
+          const title = document.createElement('span');
+          title.className = 'grid-card-title';
+          title.textContent = `0${idx + 1} · ${card.shortName}`;
+
+          const dlBtn = document.createElement('button');
+          dlBtn.type = 'button';
+          dlBtn.className = 'btn btn-xs';
+          dlBtn.textContent = '导出 PNG';
+          dlBtn.addEventListener('click', () => exportSingleCard(idx));
+
+          foot.appendChild(title);
+          foot.appendChild(dlBtn);
+          box.appendChild(wrap);
+          box.appendChild(foot);
+          gridStage.appendChild(box);
+        });
+      }
+
+      function syncEditor() {
+        const card = state.cards[state.currentIndex];
+        editorSectionTitle.textContent = `当前卡片微调 (0${state.currentIndex + 1} ${card.shortName})`;
+        editTitle.value = card.title;
+        if (card.hasSubtitle) {
+          editSubtitleWrap.classList.remove('hidden');
+          editSubtitle.value = card.subtitle || '';
+        } else {
+          editSubtitleWrap.classList.add('hidden');
+        }
+      }
+
+      function syncUI() {
+        brandDot.style.background = state.accent;
+        renderCardToCanvas(mainCanvas, state.currentIndex, 1);
+
+        const card = state.cards[state.currentIndex];
+        navStatus.textContent = `0${state.currentIndex + 1} / 06 · ${card.shortName}`;
+
+        Array.from(thumbList.children).forEach((el, idx) => {
+          el.classList.toggle('active', idx === state.currentIndex);
+          const c = el.querySelector('canvas');
+          if (c) renderCardToCanvas(c, idx, 0.25);
+        });
+
+        if (state.viewMode === 'grid') {
+          buildGrid();
+        }
+        syncEditor();
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        document.getElementById('btnModeSingle').classList.toggle('active', mode === 'single');
+        document.getElementById('btnModeGrid').classList.toggle('active', mode === 'grid');
+        singleStage.classList.toggle('hidden', mode !== 'single');
+        gridStage.classList.toggle('hidden', mode !== 'grid');
+        if (mode === 'grid') buildGrid();
+      }
+
+      function exportSingleCard(index) {
+        const off = document.createElement('canvas');
+        renderCardToCanvas(off, index, state.exportScale);
+        const card = state.cards[index];
+        const link = document.createElement('a');
+        const resTag = state.exportScale === 2 ? '_2x' : '';
+        link.download = `llm_algo_map_${card.id}${resTag}.png`;
+        link.href = off.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast(`已导出 0${index + 1} · ${card.shortName} (${CARD_W * state.exportScale}×${CARD_H * state.exportScale})`);
+      }
+
+      async function exportAllCards() {
+        const btn = document.getElementById('btnExportAll');
+        btn.disabled = true;
+        btn.textContent = '导出中...';
+        for (let i = 0; i < state.cards.length; i++) {
+          exportSingleCard(i);
+          await new Promise(r => setTimeout(r, 280));
+        }
+        btn.disabled = false;
+        btn.textContent = '一键导出全部 6 张';
+        showToast('全部 6 张高清 PNG 卡片导出完成');
+      }
+
+      // Event Listeners
+      document.getElementById('btnModeSingle').addEventListener('click', () => setViewMode('single'));
+      document.getElementById('btnModeGrid').addEventListener('click', () => setViewMode('grid'));
+
+      document.getElementById('btnPrev').addEventListener('click', () => {
+        state.currentIndex = (state.currentIndex + state.cards.length - 1) % state.cards.length;
+        syncUI();
+      });
+
+      document.getElementById('btnNext').addEventListener('click', () => {
+        state.currentIndex = (state.currentIndex + 1) % state.cards.length;
+        syncUI();
+      });
+
+      document.getElementById('btnExportCurrent').addEventListener('click', () => {
+        exportSingleCard(state.currentIndex);
+      });
+
+      document.getElementById('btnExportAll').addEventListener('click', exportAllCards);
+
+      document.getElementById('btnThemeLight').addEventListener('click', () => {
+        state.theme = 'light';
+        document.getElementById('btnThemeLight').classList.add('active');
+        document.getElementById('btnThemeDark').classList.remove('active');
+        syncUI();
+      });
+
+      document.getElementById('btnThemeDark').addEventListener('click', () => {
+        state.theme = 'dark';
+        document.getElementById('btnThemeDark').classList.add('active');
+        document.getElementById('btnThemeLight').classList.remove('active');
+        syncUI();
+      });
+
+      document.getElementById('accentSwatches').addEventListener('click', (e) => {
+        const target = e.target.closest('.swatch');
+        if (!target) return;
+        state.accent = target.dataset.color;
+        document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        target.classList.add('active');
+        syncUI();
+      });
+
+      document.getElementById('btnScale1').addEventListener('click', () => {
+        state.exportScale = 1;
+        document.getElementById('btnScale1').classList.add('active');
+        document.getElementById('btnScale2').classList.remove('active');
+      });
+
+      document.getElementById('btnScale2').addEventListener('click', () => {
+        state.exportScale = 2;
+        document.getElementById('btnScale2').classList.add('active');
+        document.getElementById('btnScale1').classList.remove('active');
+      });
+
+      inputWatermark.addEventListener('input', (e) => {
+        state.watermark = e.target.value;
+        syncUI();
+      });
+
+      editTitle.addEventListener('input', (e) => {
+        state.cards[state.currentIndex].title = e.target.value;
+        syncUI();
+      });
+
+      editSubtitle.addEventListener('input', (e) => {
+        state.cards[state.currentIndex].subtitle = e.target.value;
+        syncUI();
+      });
+
+      document.getElementById('btnResetCard').addEventListener('click', () => {
+        state.cards[state.currentIndex] = { ...DEFAULT_CARDS[state.currentIndex] };
+        syncUI();
+        showToast('已重置当前卡片文案');
+      });
+
+      document.getElementById('btnCopyCaption').addEventListener('click', () => {
+        const text = document.getElementById('postCaption').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('配文与标签已复制到剪贴板')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('配文与标签已复制到剪贴板');
+        } catch (err) {
+          showToast('请手动选中并复制配文');
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.key === 'ArrowLeft') {
+          state.currentIndex = (state.currentIndex + state.cards.length - 1) % state.cards.length;
+          syncUI();
+        } else if (e.key === 'ArrowRight') {
+          state.currentIndex = (state.currentIndex + 1) % state.cards.length;
+          syncUI();
+        }
+      });
+
+      // Init
+      buildThumbnails();
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
